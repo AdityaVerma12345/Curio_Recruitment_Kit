@@ -26,7 +26,7 @@ def parse_mission(instruction):
         finish = "return to start"
     else:
         finish = None
-        missing.append("User did'nt tell us")
+        missing.append("User did'nt tell us whether to return to the start")
     if "saucer" in text:
         goal = "find cup next to saucer"
     else:
@@ -44,7 +44,7 @@ def parse_mission(instruction):
 def decide(instruction, current_observation, prior_experiences, current_run_memory):
     """-> {"action": {...}, "reason": str, "confidence": float, "unknowns": [str, ...], "source": "llm"|"rules"|"fallback"}
     unknowns: what you still don't know that matters, e.g. "whether a saucer is next to d1"."""
-    raise NotImplementedError("decide")
+    #raise NotImplementedError("decide")
 
 
 def check_format(action, observation):
@@ -69,7 +69,30 @@ def check_format(action, observation):
 
 def check_rules(action, observation, mission, current_run_memory):
     """Your safety layer. Return a list of problems. Ideas: kitchen cues, repeated failures, low budget."""
-    raise NotImplementedError("check_rules")
+    #raise NotImplementedError("check_rules")
+    problems = []
+    if action.get("action") == "MOVE_TO_ADJACENT_LOCATION":
+        direction = action.get("direction")
+        glimpses = observation.get("glimpses") or observation.get("last_outcome", {}).get("glimpses", {})
+        seen = glimpses.get(direction, [])
+
+        if "do not enter kitchen" in mission["constraints"]:
+            for item in ["fridge", "stove"]:
+                if item in seen:
+                    problems.append(f"{direction} looks like the kitchen: saw {item}")
+
+        for event in current_run_memory:
+            old = event.get("action", {})
+            same_room = event.get("location_id") == observation.get("location_id")
+            failed = event.get("outcome") != "success"
+            if same_room and failed and old.get("direction") == direction:
+                problems.append(f"already failed to move {direction} from this room")
+        
+    if observation.get("actions_remaining", 0) <=0:
+        problems.append("It seems we are out of actions")
+
+    return problems
+
 
 
 def parse_json(text):
