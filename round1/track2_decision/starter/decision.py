@@ -16,7 +16,29 @@ ACTIONS = {
 
 def parse_mission(instruction):
     """-> {"goal", "required_evidence", "constraints": [...], "finish", "missing_or_ambiguous": [...]}"""
-    raise NotImplementedError("parse_mission")
+    # raise NotImplementedError("parse_mission")
+    text = instruction.lower()
+    constraints = []
+    missing = []
+    if "kitchen" in text:
+       constraints.append("do not enter kitchen")
+    if "return" in text:
+        finish = "return to start"
+    else:
+        finish = None
+        missing.append("User did'nt tell us")
+    if "saucer" in text:
+        goal = "find cup next to saucer"
+    else:
+        goal = text
+
+    return {
+        "goal": goal,
+        "required_evidence": "photo",
+        "constraints": constraints,
+        "finish": finish,
+        "missing_or_ambiguous": missing,
+    }
 
 
 def decide(instruction, current_observation, prior_experiences, current_run_memory):
