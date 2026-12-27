@@ -5,7 +5,7 @@ The entry point parses a mission, asks Ollama for an action, validates it, and
 uses a safe fallback when the model cannot produce a valid action.
 
 **Well I have mostly used AI to do it but know most of the codes, except decision and evaluate.py, It's mainly because I was at andaman during vacation and came 2 days before.
-I'll learn most of it before round two. Sorry for inconvenience.
+I'll learn most of it before round two. Sorry for inconvenience. ALso I realy like what this task was and wanted to give it my all but can't due to time constraint. Still I wanted to complete it so used AI**
 ## Files
 
 - `round1/track2_decision/starter/decision.py`: mission parsing, decisions,
