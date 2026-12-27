@@ -4,6 +4,8 @@ This Round 1 submission implements and tests the Track 02 decision starter.
 The entry point parses a mission, asks Ollama for an action, validates it, and
 uses a safe fallback when the model cannot produce a valid action.
 
+**Well I have mostly used AI to do it but know most of the codes, except decision and evaluate.py, It's mainly because I was at andaman during vacation and came 2 days before.
+I'll learn most of it before round two. Sorry for inconvenience.
 ## Files
 
 - `round1/track2_decision/starter/decision.py`: mission parsing, decisions,
@@ -62,3 +64,7 @@ python3 tests/evaluate.py
 
 The recorded scenario results were 5/7 before the added target and ambiguity
 rules, 7/7 after, and 6/7 with the LLM disabled.
+
+https://drive.google.com/file/d/1HrSExoG2JpbgLNJ0_9gYhHuEYlCIbrLL/view?usp=share_link &
+https://drive.google.com/file/d/16ph1dzrXN_hggcyYq1iVw5epnPXPdTGb/view?usp=share_link
+these are the screen recodings
