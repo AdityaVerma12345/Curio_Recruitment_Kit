@@ -58,6 +58,22 @@ def decide(instruction, current_observation, prior_experiences, current_run_memo
     from llm import ollama_chat
 
     mission = parse_mission(instruction)
+    cups = [d for d in current_observation.get("detections", []) if d["label"] == "cup"]
+    summary = None
+
+    if len(cups) > 1 and "saucer" not in mission["goal"]:
+        summary = "I see more than one cup. Which one do you mean?"
+    if "every doorway explored" in str(current_run_memory).lower():
+        summary = "Searched every allowed room and did not find the target."
+
+    if summary:
+        return {
+            "action": {"action": "STOP_AND_REPORT", "report": {"found": False, "summary": summary}},
+            "reason": summary,
+            "confidence": 0.8,
+            "unknowns": [summary],
+            "source": "rules",
+        }
     lessons = [e["lesson"] for e in prior_experiences]
 
     # 1. Tell the model everything it needs
