@@ -40,11 +40,70 @@ def parse_mission(instruction):
         "missing_or_ambiguous": missing,
     }
 
+# def decide(instruction, current_observation, prior_experiences, current_run_memory):
+#     """-> {"action": {...}, "reason": str, "confidence": float, "unknowns": [str, ...], "source": "llm"|"rules"|"fallback"}
+#     unknowns: what you still don't know that matters, e.g. "whether a saucer is next to d1"."""
+#     #raise NotImplementedError("decide")
+def fallback_action(observation, mission, memory):
+    # Backup plan: first safe doorway we can see through, else look around
+    glimpses = observation.get("glimpses") or observation.get("last_outcome", {}).get("glimpses", {})
+    for direction in glimpses:
+        action = {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": direction}
+        if not check_format(action, observation) and not check_rules(action, observation, mission, memory):
+            return action
+    return {"action": "EXPLORE"}
+
 
 def decide(instruction, current_observation, prior_experiences, current_run_memory):
-    """-> {"action": {...}, "reason": str, "confidence": float, "unknowns": [str, ...], "source": "llm"|"rules"|"fallback"}
-    unknowns: what you still don't know that matters, e.g. "whether a saucer is next to d1"."""
-    #raise NotImplementedError("decide")
+    from llm import ollama_chat
+
+    mission = parse_mission(instruction)
+    lessons = [e["lesson"] for e in prior_experiences]
+
+    # 1. Tell the model everything it needs
+    prompt = f"""You control a robot. Choose ONE next action.
+Mission: {mission}
+Observation: {current_observation}
+Past lessons (hints only): {lessons}
+This run: {current_run_memory}
+Allowed actions: {ACTIONS}
+For STOP_AND_REPORT, report is {{"found": true or false, "summary": "..."}}.
+Reply only in JSON like:
+{{"action": {{"action": "EXPLORE"}}, "reason": "...", "confidence": 0.5, "unknowns": []}}"""
+
+    for attempt in range(2):
+        try:
+            data = parse_json(ollama_chat(prompt)) or {}
+        except Exception as error:      # e.g. Ollama isn't running
+            print("Model error:", error)
+            break
+
+        # 2. Check the suggestion
+        action = data.get("action")
+        problems = check_format(action, current_observation)
+        if not problems:
+            problems = check_rules(action, current_observation, mission, current_run_memory)
+
+        if not problems:
+            return {
+                "action": action,
+                "reason": data.get("reason", ""),
+                "confidence": data.get("confidence", 0.5),
+                "unknowns": data.get("unknowns", []),
+                "source": "llm",          # who made this choice?
+            }
+
+        # 3. Explain the mistake before retrying
+        prompt += f"\nYour answer {action} was rejected: {problems}. Choose differently."
+
+    # 4. Safe backup
+    return {
+        "action": fallback_action(current_observation, mission, current_run_memory),
+        "reason": "Model gave no valid action, so a backup rule chose.",
+        "confidence": 0.3,
+        "unknowns": ["whether this is the best move"],
+        "source": "fallback",
+    }
 
 
 def check_format(action, observation):
