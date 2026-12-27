@@ -38,14 +38,18 @@
     },
     "decision": {
       "action": {
-        "action": "EXPLORE"
+        "action": "STOP_AND_REPORT",
+        "report": {
+          "found": false,
+          "summary": "Searched every allowed room and did not find the target."
+        }
       },
-      "reason": "Model gave no valid action, so a backup rule chose.",
-      "confidence": 0.3,
+      "reason": "Searched every allowed room and did not find the target.",
+      "confidence": 0.8,
       "unknowns": [
-        "whether this is the best move"
+        "Searched every allowed room and did not find the target."
       ],
-      "source": "fallback",
+      "source": "rules",
       "format_problems": []
     }
   },

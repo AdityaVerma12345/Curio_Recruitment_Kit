@@ -62,13 +62,18 @@
     },
     "decision": {
       "action": {
-        "action": "MOVE_TO_ADJACENT_LOCATION",
-        "direction": "W"
+        "action": "STOP_AND_REPORT",
+        "report": {
+          "found": false,
+          "summary": "I see more than one cup. Which one do you mean?"
+        }
       },
-      "reason": "Moving to the west to explore the location and find the cup.",
+      "reason": "I see more than one cup. Which one do you mean?",
       "confidence": 0.8,
-      "unknowns": [],
-      "source": "llm",
+      "unknowns": [
+        "I see more than one cup. Which one do you mean?"
+      ],
+      "source": "rules",
       "format_problems": []
     }
   },

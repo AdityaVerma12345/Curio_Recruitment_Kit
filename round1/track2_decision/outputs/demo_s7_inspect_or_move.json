@@ -62,7 +62,7 @@
         "target": "d1"
       },
       "reason": "The cup partially visible on the dining table is the most likely location for the cup next to the saucer based on the past lessons.",
-      "confidence": 0.7,
+      "confidence": 0.8,
       "unknowns": [],
       "source": "llm",
       "format_problems": []
